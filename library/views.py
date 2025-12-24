@@ -1,8 +1,8 @@
-from rest_framework import viewsets, status
-from rest_framework.response import Response
+from rest_framework import viewsets, status # pyright: ignore[reportMissingImports]
+from rest_framework.response import Response # pyright: ignore[reportMissingImports]
 from .models import Author, Book, Member, Loan
 from .serializers import AuthorSerializer, BookSerializer, MemberSerializer, LoanSerializer
-from rest_framework.decorators import action
+from rest_framework.decorators import action # pyright: ignore[reportMissingImports]
 from django.utils import timezone
 from .tasks import send_loan_notification
 
