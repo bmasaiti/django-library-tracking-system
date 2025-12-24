@@ -1,6 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
-
+import datetime
+from datetime import timedelta
 class Author(models.Model):
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)
@@ -30,6 +31,7 @@ class Book(models.Model):
 class Member(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     membership_date = models.DateField(auto_now_add=True)
+    member_email = models.EmailField(unique=True)
     # Add more fields if necessary
 
     def __str__(self):
@@ -39,6 +41,7 @@ class Loan(models.Model):
     book = models.ForeignKey(Book, related_name='loans', on_delete=models.CASCADE)
     member = models.ForeignKey(Member, related_name='loans', on_delete=models.CASCADE)
     loan_date = models.DateField(auto_now_add=True)
+    due_date = loan_date + datetime.timedelta(days=14)
     return_date = models.DateField(null=True, blank=True)
     is_returned = models.BooleanField(default=False)
 

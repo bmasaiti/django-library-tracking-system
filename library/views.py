@@ -4,6 +4,7 @@ from .models import Author, Book, Member, Loan
 from .serializers import AuthorSerializer, BookSerializer, MemberSerializer, LoanSerializer
 from rest_framework.decorators import action # pyright: ignore[reportMissingImports]
 from django.utils import timezone
+import datetime
 from .tasks import send_loan_notification
 
 class AuthorViewSet(viewsets.ModelViewSet):
@@ -52,3 +53,16 @@ class MemberViewSet(viewsets.ModelViewSet):
 class LoanViewSet(viewsets.ModelViewSet):
     queryset = Loan.objects.all()
     serializer_class = LoanSerializer
+    @action(detail=False, methods=['POST'])
+    def extend_due_date (self, request):
+        loan_id = request.data.get('loan_id')
+        try:
+            loan = Loan.objects.get(id=loan_id)
+            extension_days = request.data.get("additional_days")
+            if extension_days < 0:
+                return Response({'error': 'Invalid number of days.'}, status=status.HTTP_400_BAD_REQUEST)
+            loan.due_date += datetime.timedelta(days=extension_days)
+        except Loan.DoesNotExist:
+            return Response({'error': 'Loan does not exist.'}, status=status.HTTP_400_BAD_REQUEST)
+        loan.save()
+        return Response(loan, status=status.HTTP_200_OK)
